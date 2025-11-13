@@ -2,6 +2,7 @@ const router = require("express").Router();
 const multer = require("multer");
 const fs = require("fs");
 const imageModel = require("../models/Artwork");
+const apiKeyAuth = require("../middleware/apiKeyAuth");
 
 //save to uploads folder before converting then
 const storage = multer.diskStorage({
@@ -15,7 +16,7 @@ const storage = multer.diskStorage({
 
 const upload = multer({ storage: storage });
 
-router.post("/", upload.single("testImage"), (req, res) => {
+router.post("/", apiKeyAuth, upload.single("testImage"), (req, res) => {
   const saveImage = imageModel({
     title: req.body.title,
     img: {
@@ -60,7 +61,7 @@ router.get("/:id", async (req, res) => {
   }
 });
 
-router.delete("/:id", async (req, res) => {
+router.delete("/:id", apiKeyAuth, async (req, res) => {
   try {
     await imageModel.deleteOne({ _id: req.params.id });
     console.log(req.params.id);
@@ -71,7 +72,7 @@ router.delete("/:id", async (req, res) => {
   }
 });
 
-router.put("/:id", async (req, res) => {
+router.put("/:id", apiKeyAuth, async (req, res) => {
   try {
     await imageModel.updateOne({ _id: req.params.id }, req.body);
     //sending back the newly updated array of artwork
